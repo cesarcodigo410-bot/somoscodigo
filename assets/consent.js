@@ -11,7 +11,7 @@
   'use strict';
 
   var CONFIG = {
-    GA4_ID: '',                    // ← pega aquí tu ID de medición, p. ej. 'G-ABC123DEF4'
+    GA4_ID: 'G-GP8ECMQRHF',                    // ← pega aquí tu ID de medición, p. ej. 'G-ABC123DEF4'
     STORAGE_KEY: 'codigo_consent',
     MAX_AGE_DAYS: 365,             // se vuelve a preguntar después de 12 meses
     COOKIES_URL: { es: 'cookies.html', en: 'cookies-en.html' },
