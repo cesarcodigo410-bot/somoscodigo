@@ -123,7 +123,8 @@
 
   *{ box-sizing: border-box; }
   html{ scroll-behavior: auto; scroll-padding-top: 96px; }
-  html.snap-enabled{ scroll-snap-type: y proximity; }
+  @media (min-width: 1024px) and (hover: hover) and (pointer: fine){ html.snap-enabled{ scroll-snap-type: y proximity; } }
+  #modalScroll{ overscroll-behavior: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y; padding-bottom: max(2rem, env(safe-area-inset-bottom)); }
   .snap-section{ scroll-snap-align: start; scroll-snap-stop: normal; }
 
   body{
@@ -1587,7 +1588,7 @@
 <!-- ============ MODAL PORTAFOLIO ============ -->
 <div id="projectModal" class="fixed inset-0 z-[100] hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-bg absolute inset-0" onclick="closeModal()"></div>
-  <div class="relative z-10 h-full overflow-y-auto flex items-start md:items-center justify-center p-4 md:p-8">
+  <div id="modalScroll" data-lenis-prevent class="relative z-10 h-full overflow-y-auto flex items-start md:items-center justify-center p-4 md:p-8">
     <div id="modalCard" class="bg-[var(--navy-2)] border border-white/10 rounded-2xl max-w-4xl w-full my-8 overflow-hidden">
 
       <!-- Carrusel de imágenes -->
@@ -2543,6 +2544,14 @@
   function onMove(e){ if (!baDragging) return; const clientX = e.touches ? e.touches[0].clientX : e.clientX; setBaPosition(baDragging, clientX); }
   window.addEventListener('mouseup', endDrag);
   window.addEventListener('touchend', endDrag);
+  window.addEventListener('touchcancel', endDrag);      // el navegador toma el gesto (scroll): antes quedaba el scroll bloqueado
+  window.addEventListener('pointercancel', endDrag);
+  window.addEventListener('blur', endDrag);
+  // Red de seguridad: si por cualquier motivo Lenis quedó detenido sin modal, menú ni arrastre activos, se reactiva al tocar
+  window.addEventListener('touchstart', function(){
+    var menuOpen = document.body.style.overflow === 'hidden' && modal.classList.contains('hidden');
+    if (lenis && lenis.isStopped && modal.classList.contains('hidden') && !baDragging && !menuOpen) resumeSnapScroll();
+  }, { passive: true });
   window.addEventListener('mousemove', onMove);
   window.addEventListener('touchmove', onMove, { passive: true });
   window.addEventListener('resize', () => {
