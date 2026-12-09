@@ -14,8 +14,8 @@
     GA4_ID: '',                    // ← pega aquí tu ID de medición, p. ej. 'G-ABC123DEF4'
     STORAGE_KEY: 'codigo_consent',
     MAX_AGE_DAYS: 365,             // se vuelve a preguntar después de 12 meses
-    COOKIES_URL: 'cookies.html',
-    PRIVACY_URL: 'privacidad.html'
+    COOKIES_URL: { es: 'cookies.html', en: 'cookies-en.html' },
+    PRIVACY_URL: { es: 'privacidad.html', en: 'privacy-en.html' }
   };
 
   /* ---------- Consent Mode v2: todo denegado por defecto ---------- */
@@ -63,6 +63,15 @@
     return ((document.documentElement.lang || 'es').toLowerCase().indexOf('en') === 0) ? 'en' : 'es';
   }
   function T(k) { return (TXT[lang()] || TXT.es)[k] || TXT.es[k] || ''; }
+
+  function updateLegalLinks() {
+    var L = lang();
+    document.querySelectorAll('a[data-legal]').forEach(function (a) {
+      var m = a.getAttribute('data-legal') === 'privacy' ? CONFIG.PRIVACY_URL : CONFIG.COOKIES_URL;
+      a.setAttribute('href', m[L]);
+    });
+  }
+  document.addEventListener('languagechange', updateLegalLinks);
 
   /* ---------- Estado guardado ---------- */
   var state = null;
@@ -135,7 +144,7 @@
     banner = el(
       '<div id="cc-banner" class="cc cc-banner" role="region" hidden>' +
         '<p class="cc-eyebrow" data-k="eyebrow"></p>' +
-        '<p class="cc-text"><span data-k="text"></span> <a href="' + CONFIG.COOKIES_URL + '" data-k="more"></a></p>' +
+        '<p class="cc-text"><span data-k="text"></span> <a href="' + CONFIG.COOKIES_URL[lang()] + '" data-legal="cookies" data-k="more"></a></p>' +
         '<div class="cc-actions">' +
           '<button type="button" class="cc-btn cc-btn--primary" data-act="accept" data-k="accept"></button>' +
           '<button type="button" class="cc-btn cc-btn--outline" data-act="reject" data-k="reject"></button>' +
@@ -158,7 +167,7 @@
             '<button type="button" class="cc-btn cc-btn--outline" data-act="accept" data-k="all"></button>' +
             '<button type="button" class="cc-btn cc-btn--outline" data-act="reject" data-k="none"></button>' +
           '</div>' +
-          '<p class="cc-foot"><a href="' + CONFIG.COOKIES_URL + '" data-k="more"></a><a href="' + CONFIG.PRIVACY_URL + '" data-k="privacy"></a></p>' +
+          '<p class="cc-foot"><a href="' + CONFIG.COOKIES_URL[lang()] + '" data-legal="cookies" data-k="more"></a><a href="' + CONFIG.PRIVACY_URL[lang()] + '" data-legal="privacy" data-k="privacy"></a></p>' +
         '</div>' +
       '</div>');
     document.body.appendChild(banner);
@@ -246,6 +255,7 @@
 
   /* ---------- Arranque ---------- */
   function init() {
+    updateLegalLinks();
     state = readState();
     if (state) applyConsent(state.analytics);
     else showBanner();

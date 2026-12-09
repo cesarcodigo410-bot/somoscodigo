@@ -34,3 +34,5 @@ code{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:#fff}
 .lg-foot a:hover,.lg-foot button:hover{color:var(--neon)}
 .lg-foot nav{display:flex;flex-wrap:wrap;gap:8px 24px}
 :focus-visible{outline:2px solid var(--neon);outline-offset:3px}
+.lg-nav__r{display:flex;gap:10px;align-items:center}
+@media(max-width:520px){.lg-nav__r .lg-back{padding:10px 12px}}
